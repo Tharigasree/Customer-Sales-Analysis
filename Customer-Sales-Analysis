@@ -1,0 +1,194 @@
+# =========================================
+# STEP 1: Install & Import Libraries
+# =========================================
+!pip install seaborn scikit-learn scipy -q
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, r2_score
+from scipy.stats import norm
+
+print("Libraries Loaded Successfully")
+
+
+# =========================================
+# STEP 2: Create Customer Dataset
+# =========================================
+np.random.seed(42)
+
+df = pd.DataFrame({
+    "Age": np.random.randint(18, 60, 50),
+    "Purchase_Amount": np.random.randint(100, 1000, 50),
+    "Items_Bought": np.random.randint(1, 10, 50),
+    "Visit_Frequency": np.random.randint(1, 20, 50)
+})
+
+print("\nCustomer Dataset:")
+print(df.head())
+
+
+# =========================================
+# STEP 3: Introduce & Handle Missing Values
+# =========================================
+df.iloc[5,1] = np.nan
+df.iloc[10,2] = np.nan
+
+print("\nMissing Values Before:")
+print(df.isnull().sum())
+
+# Fill NaN with mean
+df.fillna(df.mean(), inplace=True)
+
+print("\nMissing Values After:")
+print(df.isnull().sum())
+
+
+# =========================================
+# STEP 4: Data Filtering
+# =========================================
+high_spenders = df[df["Purchase_Amount"] > 700]
+
+print("\nHigh Spending Customers:")
+print(high_spenders.head())
+
+
+# =========================================
+# STEP 5: Correlation Heatmap
+# =========================================
+corr = df.corr()
+
+plt.figure(figsize=(8,6))
+sns.heatmap(corr, annot=True, cmap="coolwarm")
+plt.title("Customer Data Correlation Heatmap")
+plt.show()
+
+
+# =========================================
+# STEP 6: Z-Test (Statistical Analysis)
+# =========================================
+sample = np.random.normal(500, 50, 40)
+
+mean = np.mean(sample)
+std = np.std(sample)
+n = len(sample)
+
+z = (mean - 450) / (std / np.sqrt(n))
+critical = norm.ppf(0.95)
+
+print("\nZ-Test Results:")
+print("Z Score:", z)
+print("Critical Value:", critical)
+
+if z > critical:
+    print("Reject Null Hypothesis")
+else:
+    print("Accept Null Hypothesis")
+
+
+# =========================================
+# STEP 7: Linear Regression
+# =========================================
+X = df[["Visit_Frequency"]]
+y = df["Purchase_Amount"]
+
+lr_model = LinearRegression()
+lr_model.fit(X, y)
+
+pred = lr_model.predict(X)
+
+plt.figure()
+plt.scatter(X, y)
+plt.plot(X, pred)
+plt.title("Visit Frequency vs Purchase Amount")
+plt.xlabel("Visit Frequency")
+plt.ylabel("Purchase Amount")
+plt.show()
+
+print("R2 Score:", r2_score(y, pred))
+
+
+# =========================================
+# STEP 8: Logistic Regression
+# =========================================
+# Create classification column
+df["High_Spender"] = (df["Purchase_Amount"] > 500).astype(int)
+
+X = df.drop("High_Spender", axis=1)
+y = df["High_Spender"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+log_model = LogisticRegression(max_iter=200)
+log_model.fit(X_train, y_train)
+
+pred = log_model.predict(X_test)
+
+print("\nLogistic Regression Accuracy:", accuracy_score(y_test, pred))
+
+cm = confusion_matrix(y_test, pred)
+
+plt.figure(figsize=(5,4))
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")
+plt.title("Confusion Matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.show()
+
+
+# =========================================
+# STEP 9: NumPy Operations
+# =========================================
+arr = np.array([100, 200, 300, 400, 500])
+
+print("\nNumPy Operations:")
+print("Mean:", np.mean(arr))
+print("Sum:", np.sum(arr))
+print("Product:", np.prod(arr))
+
+
+# =========================================
+# STEP 10: Sales Trend Visualization
+# =========================================
+sales = pd.DataFrame({
+    "Month": ["Jan","Feb","Mar","Apr","May"],
+    "Revenue": [5000,7000,8000,9000,11000]
+})
+
+plt.figure()
+plt.plot(sales["Month"], sales["Revenue"], marker='o')
+plt.title("Monthly Sales Trend")
+plt.xlabel("Month")
+plt.ylabel("Revenue")
+plt.show()
+
+
+# =========================================
+# STEP 11: Advanced NaN Handling (NumPy)
+# =========================================
+data = np.array([[100,200,np.nan],[300,np.nan,500]])
+
+col_mean = np.nanmean(data, axis=0)
+inds = np.where(np.isnan(data))
+
+data[inds] = np.take(col_mean, inds[1])
+
+print("\nNaN Replaced Data:")
+print(data)
+
+
+# =========================================
+# FINAL MESSAGE
+# =========================================
+print("\nPROJECT EXECUTED SUCCESSFULLY ✅")
